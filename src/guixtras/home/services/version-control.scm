@@ -4,7 +4,10 @@
   #:use-module (gnu packages version-control)
   #:use-module (gnu home services)
   #:use-module (guix gexp)
-  #:use-module (guix packages))
+  #:use-module (guix packages)
+  #:use-module (srfi srfi-1)
+  #:export (home-git-configuration
+            home-git-service-type))
 
 (define gitconfig? list?)
 (define (serialize-boolean field-name value) "")
@@ -30,10 +33,11 @@ See @command{man 1 git-config} for more information.")
 Follows the same syntax tree as an INI file."))
 
 (define (home-git-extensions original-config extension-configs)
-  (inherit original-config)
-  (configuration
-   (append (home-git-configuration-configuration original-config)
-           (append-map extension-configs))))
+  (home-git-configuration
+   (inherit original-config)
+   (configuration
+    (append (home-git-configuration-configuration original-config)
+            (append extension-configs)))))
 
 (define (gitconfig-file-content config)
   `((,(home-git-configuration-path config)
