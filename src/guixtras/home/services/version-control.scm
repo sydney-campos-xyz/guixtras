@@ -42,7 +42,7 @@ Follows the same syntax tree as an INI file."))
 (define (gitconfig-file-content config)
   `((,(home-git-configuration-path config)
      ,(mixed-text-file
-       ".gitconfig"
+       "git-config"
        (home-git-configuration-configuration config)))))
 
 (define (gitconfig-path config)
