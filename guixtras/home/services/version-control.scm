@@ -6,8 +6,7 @@
   #:use-module (guix packages)
   #:use-module (ini))
 
-(define-maybe list)
-(define gitconfig? maybe-list?)
+(define gitconfig? list?)
 (define (serialize-boolean field-name value) "")
 (define (serialize-list field-name value) value)
 (define (serialize-gitconfig field-name value)
@@ -21,6 +20,12 @@
    (boolean #t)
    "Whether to use an XDG-compliant git configuration")
   (configuration
-   (gitconfig #f)
+   (gitconfig '())
    "Git configuration written in a scheme list format.
 Follows the same syntax tree as an INI file."))
+
+(define (home-git-extensions original-config extension-configs)
+  (inherit original-config)
+  (configuration
+   (append (home-git-configuration-configuration original-config)
+           extension-configs)))
