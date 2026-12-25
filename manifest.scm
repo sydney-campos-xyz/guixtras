@@ -4,4 +4,4 @@
 ;; '--manifest' (o -m).
 
 (specifications->manifest
- (list "guile-next" "just" "direnv" "guix" "emacs-no-x-toolkit"))
+ (list "guile-next" "just" "direnv" "guix" "emacs-no-x-toolkit" "guile-ini"))
