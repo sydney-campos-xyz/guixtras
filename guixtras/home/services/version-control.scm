@@ -1,17 +1,20 @@
 (define-module (guixtras home services version-control)
   #:use-module (gnu services configuration)
+  #:use-module (gnu packages guile-xyz)
   #:use-module (gnu packages version-control)
   #:use-module (gnu home services)
   #:use-module (guix gexp)
-  #:use-module (guix packages)
-  #:use-module (ini))
+  #:use-module (guix packages))
 
 (define gitconfig? list?)
 (define (serialize-boolean field-name value) "")
 (define (serialize-list field-name value) value)
 (define (serialize-string field-name value) value)
 (define (serialize-gitconfig field-name value)
-  (scm->ini value))
+  (with-extensions (list guile-ini)
+    #~(begin
+        (use-modules (ini))
+        (scm->ini value))))
 
 (define-configuration home-git-configuration
   (package
