@@ -33,7 +33,7 @@ Follows the same syntax tree as an INI file."))
   (inherit original-config)
   (configuration
    (append (home-git-configuration-configuration original-config)
-           extension-configs)))
+           (append-map extension-configs))))
 
 (define (gitconfig-file-content config)
   `((,(home-git-configuration-path config)
