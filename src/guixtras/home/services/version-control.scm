@@ -9,15 +9,12 @@
   #:export (home-git-configuration
             home-git-service-type))
 
-(define gitconfig? list?)
+(define (string-or-alist? s)
+  (or (string? s) (alist? s)))
+
+(define list-of-list-of-string-or-alist? (list-of (list-of string-or-alist?)))
 (define (serialize-boolean field-name value) "")
-(define (serialize-list field-name value) value)
 (define (serialize-string field-name value) value)
-(define (serialize-gitconfig field-name value)
-  (with-extensions (list guile-ini)
-    #~(begin
-        (use-modules (ini))
-        (scm->ini value))))
 
 (define-configuration home-git-configuration
   (package
@@ -28,7 +25,7 @@
    "Set the @var{$GIT_CONFIG_GLOBAL} environment variable.
 See @command{man 1 git-config} for more information.")
   (configuration
-   (gitconfig '())
+   (list-of-list-of-string-or-alist '())
    "Git configuration written in a scheme list format.
 Follows the same syntax tree as an INI file."))
 
@@ -39,11 +36,30 @@ Follows the same syntax tree as an INI file."))
     (append (home-git-configuration-configuration original-config)
             (append extension-configs)))))
 
+;; See: the zsh serializer functions in (gnu home services shells)
+;; @code{home-git-configuration-configuration} is the only field that
+;; needs this so I can afford this bullshit, janky solution.
 (define (gitconfig-file-content config)
-  `((,(home-git-configuration-path config)
-     ,(mixed-text-file
-       "git-config"
-       (home-git-configuration-configuration config)))))
+  (let* ((raw-config (home-git-configuration-configuration config))
+         (builder
+          (with-extensions (list guile-ini guile-smc guile-lib)
+            #~(begin
+                (use-modules (ini))
+                (call-with-output-file #$output
+                  (lambda (port)
+                    (display (scm->init '#$raw-config) port)))))))
+    `((,(home-git-configuration-path config)
+       ,(if (eq? raw-config '())
+            (plain-file "gitconfig" "")
+            (computed-file "gitconfig" builder))))))
+  ;; `((,(home-git-configuration-path config)
+  ;;    ,(mixed-text-file
+  ;;      "gitconfig"
+  ;;      (serialize-configuration
+  ;;        config
+  ;;        (filter-configuration-fields
+  ;;         home-git-configuration-fields '(configuration))))))
+
 
 (define (gitconfig-path config)
   `(("GIT_CONFIG_GLOBAL" . ,(home-git-configuration-path config))))
